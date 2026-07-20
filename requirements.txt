@@ -1,0 +1,31 @@
+# 消息队列与缓存
+pika==1.3.2
+redis==5.0.1
+
+# LangGraph 工作流
+langgraph==0.0.20
+langchain==0.1.0
+langchain-core==0.1.23
+langchain-community==0.0.20
+langsmith==0.0.87
+
+# 大模型客户端
+openai==1.6.1
+
+# Web 服务
+fastapi==0.109.0
+uvicorn==0.27.0
+python-multipart==0.0.6
+
+# HTTP 与回调
+requests==2.31.0
+
+# 配置与数据模型
+python-dotenv==1.0.0
+pydantic==2.5.3
+pydantic-core==2.14.6
+pydantic-settings==2.1.0
+
+# 日志与可靠性
+structlog==24.1.0
+tenacity==8.2.3

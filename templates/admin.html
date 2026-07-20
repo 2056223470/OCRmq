@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理后台 - 简历处理系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif;
+            background: #f5f7fa;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+        
+        .tabs {
+            background: white;
+            border-radius: 10px 10px 0 0;
+            display: flex;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .tab {
+            padding: 15px 30px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        
+        .tab:hover {
+            background: #f8f9ff;
+        }
+        
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            background: #f8f9ff;
+        }
+        
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 30px;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .card {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .card h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        th {
+            background: #667eea;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 500;
+        }
+        
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        tr:hover {
+            background: #f8f9ff;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #764ba2;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #218838;
+        }
+        
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 32px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-inactive {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .status-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+        
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 500px;
+            width: 90%;
+        }
+        
+        .modal-header {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        .modal-footer {
+            margin-top: 20px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎛️ 管理后台</h1>
+        <p>简历处理系统 - 队列管理 / 消息监控 / 系统状态</p>
+    </div>
+    
+    <div class="container">
+        <!-- 系统状态总览 -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="totalQueues">0</div>
+                <div class="stat-label">总队列数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalMessages">0</div>
+                <div class="stat-label">待处理消息</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalConsumers">0</div>
+                <div class="stat-label">活跃消费者</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="processedCount">0</div>
+                <div class="stat-label">已处理消息</div>
+            </div>
+        </div>
+        
+        <!-- 标签页 -->
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('queues')">📋 队列管理</div>
+            <div class="tab" onclick="switchTab('messages')">💬 消息监控</div>
+            <div class="tab" onclick="switchTab('threadpool')">🧵 线程池状态</div>
+            <div class="tab" onclick="switchTab('consumers')">👥 消费者状态</div>
+            <div class="tab" onclick="switchTab('redis')">💾 Redis 统计</div>
+            <div class="tab" onclick="switchTab('system')">⚙️ 系统状态</div>
+        </div>
+        
+        <!-- 队列管理 -->
+        <div id="tab-queues" class="tab-content active">
+            <div style="margin-bottom: 20px;">
+                <button class="btn btn-primary" onclick="showCreateQueueModal()">➕ 创建新队列</button>
+                <button class="btn btn-success" onclick="loadQueues()" style="margin-left: 10px;">🔄 刷新</button>
+            </div>
+            
+            <table id="queuesTable">
+                <thead>
+                    <tr>
+                        <th>队列名称</th>
+                        <th>消息数</th>
+                        <th>消费者数</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="queuesTableBody">
+                    <tr><td colspan="5" style="text-align: center;">加载中...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- 消息监控 -->
+        <div id="tab-messages" class="tab-content">
+            <div class="card">
+                <h3>📤 创建并发送消息</h3>
+                
+                <div class="form-group">
+                    <label>队列名称</label>
+                    <select id="testQueueName" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+                        <option value="resume_processing_queue">resume_processing_queue（处理队列）</option>
+                        <option value="resume_result_queue">resume_result_queue（结果队列）</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>消息 ID (UUID)</label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" id="testMessageId" placeholder="留空则自动生成" style="flex: 1;">
+                        <button class="btn btn-success" onclick="generateUUID()" style="width: 120px;">生成 UUID</button>
+                    </div>
+                    <small style="color: #666;">留空将自动生成唯一的 UUID</small>
+                </div>
+                
+                <div class="form-group">
+                    <label>文件路径或下载 URL</label>
+                    <input type="text" id="testFilePath" placeholder="本地路径: data/uploads/test.pdf 或 URL: http://example.com/resume.pdf">
+                    <small style="color: #666;">支持本地文件路径或远程下载地址</small>
+                </div>
+                
+                <div class="form-group">
+                    <label>原始文件名（可选）</label>
+                    <input type="text" id="testOriginalFilename" placeholder="例如: 张三-简历.pdf">
+                </div>
+                
+                <div class="form-group">
+                    <label>消息来源标识（可选）</label>
+                    <input type="text" id="testSource" placeholder="例如: manual_test, admin_create" value="manual_create">
+                </div>
+                
+                <div style="background: #f0f8ff; padding: 15px; border-radius: 8px; margin: 15px 0;">
+                    <h4 style="margin-bottom: 10px; color: #667eea;">📝 消息预览</h4>
+                    <pre id="messagePreview" style="background: white; padding: 15px; border-radius: 6px; font-size: 12px; overflow-x: auto;">
+{
+  "message_id": "自动生成或手动输入",
+  "file_path": "文件路径或下载URL",
+  "original_filename": "原始文件名",
+  "upload_time": "当前时间",
+  "source": "消息来源"
+}
+                    </pre>
+                </div>
+                
+                <button class="btn btn-primary" onclick="updatePreviewAndSend()" style="width: 100%; padding: 15px; font-size: 16px;">
+                    🚀 创建并发送消息
+                </button>
+            </div>
+            
+            <div class="card">
+                <h3>📊 队列消息统计</h3>
+                <div id="messageStats">加载中...</div>
+            </div>
+        </div>
+        
+        <!-- 线程池状态 -->
+        <div id="tab-threadpool" class="tab-content">
+            <div class="card">
+                <h3>🧵 Worker 线程池实时状态</h3>
+                <button class="btn btn-success btn-sm" onclick="loadThreadPoolStatus()" style="float: right;">🔄 刷新</button>
+                <div style="clear: both;"></div>
+                
+                <div style="margin-top: 20px;">
+                    <div class="stats-grid" style="grid-template-columns: repeat(4, 1fr);">
+                        <div class="stat-card">
+                            <div class="stat-number" id="threadPoolMax">-</div>
+                            <div class="stat-label">最大线程数</div>
+                        </div>
+                        <div class="stat-card" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
+                            <div class="stat-number" id="threadPoolActive">-</div>
+                            <div class="stat-label">活跃线程</div>
+                        </div>
+                        <div class="stat-card" style="background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);">
+                            <div class="stat-number" id="threadPoolAvailable">-</div>
+                            <div class="stat-label">空闲槽位</div>
+                        </div>
+                        <div class="stat-card" style="background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);">
+                            <div class="stat-number" id="threadPoolUtilization">-</div>
+                            <div class="stat-label">利用率</div>
+                        </div>
+                    </div>
+                    
+                    <div style="background: #f8f9ff; padding: 20px; border-radius: 8px; margin-top: 20px;">
+                        <h4 style="margin-bottom: 15px;">📊 处理统计</h4>
+                        <table>
+                            <tr>
+                                <td><strong>总提交任务数</strong></td>
+                                <td id="threadPoolSubmitted">-</td>
+                            </tr>
+                            <tr>
+                                <td><strong>已完成任务数</strong></td>
+                                <td id="threadPoolCompleted">-</td>
+                            </tr>
+                            <tr>
+                                <td><strong>失败任务数</strong></td>
+                                <td id="threadPoolFailed">-</td>
+                            </tr>
+                            <tr>
+                                <td><strong>成功率</strong></td>
+                                <td id="threadPoolSuccessRate">-</td>
+                            </tr>
+                            <tr>
+                                <td><strong>最后更新时间</strong></td>
+                                <td id="threadPoolLastUpdate">-</td>
+                            </tr>
+                        </table>
+                    </div>
+                    
+                    <div id="threadPoolChart" style="margin-top: 20px; padding: 20px; background: #f8f9ff; border-radius: 8px;">
+                        <h4>📈 线程池利用率</h4>
+                        <div style="margin-top: 15px;">
+                            <div style="background: #e0e0e0; height: 30px; border-radius: 15px; overflow: hidden;">
+                                <div id="threadPoolBar" style="background: linear-gradient(90deg, #28a745, #ffc107, #dc3545); height: 100%; width: 0%; transition: width 0.5s; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">
+                                    0%
+                                </div>
+                            </div>
+                            <div style="margin-top: 10px; display: flex; justify-content: space-between; font-size: 12px; color: #666;">
+                                <span>🟢 空闲</span>
+                                <span>🟡 中等</span>
+                                <span>🔴 繁忙</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 消费者状态 -->
+        <div id="tab-consumers" class="tab-content">
+            <div class="card">
+                <h3>👥 消费者列表</h3>
+                <button class="btn btn-success btn-sm" onclick="loadConsumers()" style="float: right;">🔄 刷新</button>
+                <div style="clear: both;"></div>
+                <div id="consumersContent" style="margin-top: 15px;">加载中...</div>
+            </div>
+        </div>
+        
+        <!-- Redis 统计 -->
+        <div id="tab-redis" class="tab-content">
+            <div class="card">
+                <h3>💾 Redis 统计信息</h3>
+                <button class="btn btn-success btn-sm" onclick="loadRedisStats()" style="float: right;">🔄 刷新</button>
+                <div style="clear: both;"></div>
+                <div id="redisStats" style="margin-top: 15px;">加载中...</div>
+            </div>
+        </div>
+        
+        <!-- 系统状态 -->
+        <div id="tab-system" class="tab-content">
+            <div class="card">
+                <h3>⚙️ 系统健康状态</h3>
+                <div id="systemHealth">加载中...</div>
+            </div>
+            
+            <div class="card">
+                <h3>🔗 服务配置</h3>
+                <table>
+                    <tr><td><strong>RabbitMQ 地址</strong></td><td id="configMqHost">-</td></tr>
+                    <tr><td><strong>Redis 地址</strong></td><td id="configRedisHost">-</td></tr>
+                    <tr><td><strong>LLM 模型</strong></td><td>Qwen-2.5-72B</td></tr>
+                    <tr><td><strong>OCR API</strong></td><td id="configOcrApi">-</td></tr>
+                    <tr><td><strong>Worker ID</strong></td><td>worker-1</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 创建队列模态框 -->
+    <div id="createQueueModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">创建新队列</div>
+            <div class="form-group">
+                <label>队列名称</label>
+                <input type="text" id="newQueueName" placeholder="my_queue">
+            </div>
+            <div class="form-group">
+                <label>消息 TTL (毫秒)</label>
+                <input type="number" id="newQueueTTL" value="3600000">
+            </div>
+            <div class="form-group">
+                <label>队列最大长度</label>
+                <input type="number" id="newQueueMaxLength" value="10000">
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="createQueue()">创建</button>
+                <button class="btn" onclick="closeModal('createQueueModal')" style="background: #6c757d; color: white;">取消</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 查看队列消息模态框 -->
+    <div id="viewMessagesModal" class="modal">
+        <div class="modal-content" style="max-width: 900px;">
+            <div class="modal-header">
+                <span id="messagesModalTitle">队列消息</span>
+                <button onclick="closeModal('viewMessagesModal')" style="float: right; background: none; border: none; font-size: 24px; cursor: pointer; color: #999;">&times;</button>
+            </div>
+            <div style="margin: 15px 0;">
+                <button class="btn btn-success btn-sm" onclick="refreshMessages()" style="margin-right: 10px;">🔄 刷新</button>
+                <span style="color: #666; font-size: 14px;">💡 提示：查看消息不会消费，消息会自动放回队列</span>
+            </div>
+            <div id="messagesContent" style="max-height: 500px; overflow-y: auto;">
+                加载中...
+            </div>
+        </div>
+    </div>
+    
+    <!-- 消息详情模态框 -->
+    <div id="messageDetailModal" class="modal">
+        <div class="modal-content" style="max-width: 700px;">
+            <div class="modal-header">
+                消息详情
+                <button onclick="closeModal('messageDetailModal')" style="float: right; background: none; border: none; font-size: 24px; cursor: pointer; color: #999;">&times;</button>
+            </div>
+            <div id="messageDetailContent" style="max-height: 400px; overflow-y: auto;"></div>
+            <div class="modal-footer">
+                <button class="btn btn-danger" id="consumeMessageBtn">🗑️ 立即消费（从队列移除）</button>
+                <button class="btn" onclick="closeModal('messageDetailModal')" style="background: #6c757d; color: white;">关闭</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 标签页切换
+        function switchTab(tabName) {
+            // 隐藏所有标签页
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+            
+            // 显示选中的标签页
+            document.getElementById('tab-' + tabName).classList.add('active');
+            event.target.classList.add('active');
+            
+            // 加载对应数据
+            if (tabName === 'queues') loadQueues();
+            else if (tabName === 'messages') loadMessageStats();
+            else if (tabName === 'threadpool') loadThreadPoolStatus();
+            else if (tabName === 'consumers') loadConsumers();
+            else if (tabName === 'redis') loadRedisStats();
+            else if (tabName === 'system') loadSystemHealth();
+        }
+        
+        // 加载队列列表
+        async function loadQueues() {
+            try {
+                const response = await fetch('/api/queues/list');
+                const data = await response.json();
+                
+                const tbody = document.getElementById('queuesTableBody');
+                
+                if (!data.queues || data.queues.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align: center;">暂无队列</td></tr>';
+                    return;
+                }
+                
+                let html = '';
+                let totalMessages = 0;
+                let totalConsumers = 0;
+                
+                data.queues.forEach(queue => {
+                    totalMessages += queue.messages || 0;
+                    totalConsumers += queue.consumers || 0;
+                    
+                    const statusClass = queue.status === 'active' ? 'status-active' : 'status-inactive';
+                    const statusText = queue.status === 'active' ? '运行中' : '不存在';
+                    
+                    html += `
+                        <tr>
+                            <td><strong>${queue.name}</strong></td>
+                            <td>${queue.messages || 0}</td>
+                            <td>${queue.consumers || 0}</td>
+                            <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                            <td>
+                                <button class="btn btn-primary btn-sm" onclick="viewMessages('${queue.name}')" style="margin-right: 5px;">📋 查看消息</button>
+                                <button class="btn btn-danger btn-sm" onclick="purgeQueue('${queue.name}')">清空</button>
+                                ${queue.status !== 'active' ? `<button class="btn btn-primary btn-sm" onclick="recreateQueue('${queue.name}')">创建</button>` : ''}
+                            </td>
+                        </tr>
+                    `;
+                });
+                
+                tbody.innerHTML = html;
+                
+                // 更新顶部统计
+                document.getElementById('totalQueues').textContent = data.queues.filter(q => q.status === 'active').length;
+                document.getElementById('totalMessages').textContent = totalMessages;
+                document.getElementById('totalConsumers').textContent = totalConsumers;
+                
+            } catch (error) {
+                console.error('Failed to load queues:', error);
+            }
+        }
+        
+        // 显示创建队列模态框
+        function showCreateQueueModal() {
+            document.getElementById('createQueueModal').classList.add('show');
+        }
+        
+        // 关闭模态框
+        function closeModal(modalId) {
+            if (modalId) {
+                document.getElementById(modalId).classList.remove('show');
+            } else {
+                document.getElementById('createQueueModal').classList.remove('show');
+            }
+        }
+        
+        let currentQueueName = '';
+        
+        // 查看队列消息
+        async function viewMessages(queueName) {
+            currentQueueName = queueName;
+            document.getElementById('messagesModalTitle').textContent = `队列消息: ${queueName}`;
+            document.getElementById('viewMessagesModal').classList.add('show');
+            await loadQueueMessages(queueName);
+        }
+        
+        // 刷新消息列表
+        async function refreshMessages() {
+            if (currentQueueName) {
+                await loadQueueMessages(currentQueueName);
+            }
+        }
+        
+        // 加载队列消息
+        async function loadQueueMessages(queueName) {
+            try {
+                const response = await fetch(`/api/queues/${queueName}/messages?limit=50`);
+                const data = await response.json();
+                
+                const content = document.getElementById('messagesContent');
+                
+                if (!data.messages || data.messages.length === 0) {
+                    content.innerHTML = '<div style="text-align: center; padding: 40px; color: #999;">📭 队列为空</div>';
+                    return;
+                }
+                
+                let html = `
+                    <p style="margin-bottom: 15px; color: #666; background: #f0f8ff; padding: 10px; border-radius: 6px;">
+                        📊 队列中共有 ${data.total} 条消息${data.total >= 50 ? '（当前最多显示 50 条）' : ''}
+                    </p>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th width="150">消息 ID</th>
+                                <th>文件名</th>
+                                <th>上传时间</th>
+                                <th>来源</th>
+                                <th width="180">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                
+                data.messages.forEach(msg => {
+                    const fileName = msg.original_filename || msg.file_path.split(/[\\\/]/).pop();
+                    const uploadTime = msg.upload_time ? new Date(msg.upload_time).toLocaleString('zh-CN') : '-';
+                    const msgJson = JSON.stringify(msg).replace(/"/g, '&quot;');
+                    
+                    html += `
+                        <tr>
+                            <td style="font-family: monospace; font-size: 11px;" title="${msg.message_id}">
+                                ${msg.message_id.substring(0, 8)}...
+                            </td>
+                            <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis;" title="${fileName}">
+                                ${fileName}
+                            </td>
+                            <td style="font-size: 13px;">${uploadTime}</td>
+                            <td><span class="status-badge status-processing">${msg.source || 'unknown'}</span></td>
+                            <td>
+                                <button class="btn btn-primary btn-sm" onclick='showMessageDetail(${msgJson})' style="margin-right: 5px;">
+                                    📄 详情
+                                </button>
+                                <button class="btn btn-danger btn-sm" onclick="consumeMessage('${queueName}', '${msg.message_id}')">
+                                    ✅ 消费
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                
+                html += '</tbody></table>';
+                content.innerHTML = html;
+                
+            } catch (error) {
+                console.error('加载消息失败:', error);
+                document.getElementById('messagesContent').innerHTML = 
+                    `<div style="color: red; padding: 20px; text-align: center;">❌ 加载失败: ${error.message}</div>`;
+            }
+        }
+        
+        // 显示消息详情
+        function showMessageDetail(message) {
+            const content = document.getElementById('messageDetailContent');
+            
+            let html = `
+                <div style="background: #f8f9ff; padding: 20px; border-radius: 8px; margin-bottom: 15px;">
+                    <h4 style="margin-bottom: 15px; color: #667eea;">📋 基本信息</h4>
+                    <table style="width: 100%;">
+                        <tr>
+                            <td style="width: 120px; color: #666;"><strong>消息 ID</strong></td>
+                            <td style="font-family: monospace; font-size: 12px;">${message.message_id}</td>
+                        </tr>
+                        <tr>
+                            <td style="color: #666;"><strong>文件名</strong></td>
+                            <td>${message.original_filename || '-'}</td>
+                        </tr>
+                        <tr>
+                            <td style="color: #666;"><strong>文件路径</strong></td>
+                            <td style="font-size: 12px; word-break: break-all;">${message.file_path}</td>
+                        </tr>
+                        <tr>
+                            <td style="color: #666;"><strong>上传时间</strong></td>
+                            <td>${message.upload_time ? new Date(message.upload_time).toLocaleString('zh-CN') : '-'}</td>
+                        </tr>
+                        <tr>
+                            <td style="color: #666;"><strong>消息来源</strong></td>
+                            <td><span class="status-badge status-processing">${message.source || 'unknown'}</span></td>
+                        </tr>
+                    </table>
+                </div>
+                
+                <div style="background: #f8f9ff; padding: 20px; border-radius: 8px;">
+                    <h4 style="margin-bottom: 15px; color: #667eea;">📝 原始消息体（JSON）</h4>
+                    <pre style="background: white; padding: 15px; border-radius: 6px; overflow-x: auto; font-size: 11px; line-height: 1.5;">${JSON.stringify(JSON.parse(message.raw_body), null, 2)}</pre>
+                </div>
+            `;
+            
+            content.innerHTML = html;
+            
+            // 设置消费按钮事件
+            document.getElementById('consumeMessageBtn').onclick = () => {
+                consumeMessage(currentQueueName, message.message_id);
+                closeModal('messageDetailModal');
+            };
+            
+            document.getElementById('messageDetailModal').classList.add('show');
+        }
+        
+        // 消费消息
+        async function consumeMessage(queueName, messageId) {
+            const shortId = messageId.substring(0, 8);
+            
+            if (!confirm(`⚠️ 确定要消费此消息吗？\n\n消息 ID: ${shortId}...\n队列: ${queueName}\n\n消息将从队列中永久移除，Worker 不会再处理此消息。`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/queues/${queueName}/consume?message_id=${messageId}`, {
+                    method: 'POST'
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.status === 'success') {
+                    alert(`✅ 消息已成功消费\n\n消息 ID: ${shortId}...\n状态: 已从队列移除`);
+                    loadQueues();
+                    if (document.getElementById('viewMessagesModal').classList.contains('show')) {
+                        refreshMessages();
+                    }
+                } else {
+                    alert(`⚠️ ${data.message || '消费失败'}`);
+                }
+            } catch (error) {
+                alert('❌ 消费失败: ' + error.message);
+            }
+        }
+        
+        // 创建队列
+        async function createQueue() {
+            const name = document.getElementById('newQueueName').value;
+            const ttl = document.getElementById('newQueueTTL').value;
+            const maxLength = document.getElementById('newQueueMaxLength').value;
+            
+            if (!name) {
+                alert('请输入队列名称');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/queues/create?queue_name=${name}&ttl=${ttl}&max_length=${maxLength}`, {
+                    method: 'POST'
+                });
+                
+                if (response.ok) {
+                    alert('✅ 队列创建成功');
+                    closeModal();
+                    loadQueues();
+                } else {
+                    const data = await response.json();
+                    alert('❌ 创建失败: ' + (data.detail || '未知错误'));
+                }
+            } catch (error) {
+                alert('❌ 创建失败: ' + error.message);
+            }
+        }
+        
+        // 清空队列
+        async function purgeQueue(queueName) {
+            if (!confirm(`确定要清空队列 "${queueName}" 中的所有消息吗？`)) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/queues/${queueName}/purge`, {
+                    method: 'POST'
+                });
+                
+                if (response.ok) {
+                    alert('✅ 队列已清空');
+                    loadQueues();
+                } else {
+                    const data = await response.json();
+                    alert('❌ 清空失败: ' + (data.detail || '未知错误'));
+                }
+            } catch (error) {
+                alert('❌ 清空失败: ' + error.message);
+            }
+        }
+        
+        // 重新创建队列
+        async function recreateQueue(queueName) {
+            try {
+                const response = await fetch(`/api/queues/create?queue_name=${queueName}&ttl=3600000&max_length=10000`, {
+                    method: 'POST'
+                });
+                
+                if (response.ok) {
+                    alert('✅ 队列已创建');
+                    loadQueues();
+                } else {
+                    const data = await response.json();
+                    alert('❌ 创建失败: ' + (data.detail || '未知错误'));
+                }
+            } catch (error) {
+                alert('❌ 创建失败: ' + error.message);
+            }
+        }
+        
+        // 生成 UUID
+        function generateUUID() {
+            const uuid = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                const r = Math.random() * 16 | 0;
+                const v = c === 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+            document.getElementById('testMessageId').value = uuid;
+            updateMessagePreview();
+        }
+        
+        // 更新消息预览
+        function updateMessagePreview() {
+            const messageId = document.getElementById('testMessageId').value || '自动生成';
+            const filePath = document.getElementById('testFilePath').value || '未填写';
+            const originalFilename = document.getElementById('testOriginalFilename').value || '未填写';
+            const source = document.getElementById('testSource').value || 'manual_create';
+            
+            const preview = {
+                message_id: messageId,
+                file_path: filePath,
+                original_filename: originalFilename,
+                upload_time: new Date().toISOString(),
+                source: source,
+                file_size: 0
+            };
+            
+            document.getElementById('messagePreview').textContent = JSON.stringify(preview, null, 2);
+        }
+        
+        // 监听输入变化，实时更新预览
+        document.addEventListener('DOMContentLoaded', function() {
+            ['testMessageId', 'testFilePath', 'testOriginalFilename', 'testSource'].forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.addEventListener('input', updateMessagePreview);
+                }
+            });
+        });
+        
+        // 更新预览并发送
+        async function updatePreviewAndSend() {
+            const queueName = document.getElementById('testQueueName').value;
+            const filePath = document.getElementById('testFilePath').value;
+            let messageId = document.getElementById('testMessageId').value;
+            const originalFilename = document.getElementById('testOriginalFilename').value;
+            const source = document.getElementById('testSource').value || 'manual_create';
+            
+            if (!queueName || !filePath) {
+                alert('❌ 请至少填写队列名称和文件路径/URL');
+                return;
+            }
+            
+            // 如果没有提供 message_id，自动生成
+            if (!messageId) {
+                messageId = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                    const r = Math.random() * 16 | 0;
+                    const v = c === 'x' ? r : (r & 0x3 | 0x8);
+                    return v.toString(16);
+                });
+            }
+            
+            // 构建完整消息
+            const message = {
+                message_id: messageId,
+                file_path: filePath,
+                original_filename: originalFilename || filePath.split(/[\\\/]/).pop(),
+                upload_time: new Date().toISOString(),
+                source: source,
+                file_size: 0
+            };
+            
+            // 确认发送
+            const confirmMsg = `确定要发送此消息吗？\n\n队列: ${queueName}\n消息 ID: ${messageId.substring(0, 16)}...\n文件: ${filePath.substring(0, 50)}...`;
+            
+            if (!confirm(confirmMsg)) {
+                return;
+            }
+            
+            try {
+                // 使用新的 API 发送完整消息
+                const response = await fetch(`/api/messages/send/custom`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        queue_name: queueName,
+                        message: message
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    alert(`✅ 消息已成功发送到队列！\n\n消息 ID: ${messageId}\n队列: ${queueName}\n\nWorker 将自动处理此消息。`);
+                    
+                    // 清空表单
+                    document.getElementById('testMessageId').value = '';
+                    document.getElementById('testFilePath').value = '';
+                    document.getElementById('testOriginalFilename').value = '';
+                    updateMessagePreview();
+                    
+                    loadQueues();
+                } else {
+                    alert('❌ 发送失败: ' + (data.detail || '未知错误'));
+                }
+            } catch (error) {
+                alert('❌ 发送失败: ' + error.message);
+            }
+        }
+        
+        // 加载消息统计
+        async function loadMessageStats() {
+            try {
+                const response = await fetch('/api/queues/list');
+                const data = await response.json();
+                
+                let html = '<table><thead><tr><th>队列名称</th><th>消息数</th><th>消费者数</th></tr></thead><tbody>';
+                
+                data.queues.forEach(queue => {
+                    if (queue.status === 'active') {
+                        html += `
+                            <tr>
+                                <td>${queue.name}</td>
+                                <td>${queue.messages}</td>
+                                <td>${queue.consumers}</td>
+                            </tr>
+                        `;
+                    }
+                });
+                
+                html += '</tbody></table>';
+                document.getElementById('messageStats').innerHTML = html;
+                
+            } catch (error) {
+                document.getElementById('messageStats').innerHTML = '加载失败';
+            }
+        }
+        
+        // 加载消费者列表
+        async function loadConsumers() {
+            try {
+                const response = await fetch('/api/consumers/list');
+                const data = await response.json();
+                
+                let html = `
+                    <p><strong>总消费者数:</strong> ${data.total_consumers}</p>
+                    <table style="margin-top: 15px;">
+                        <thead>
+                            <tr><th>队列名称</th><th>消费者数</th><th>消息数</th></tr>
+                        </thead>
+                        <tbody>
+                `;
+                
+                data.queues.forEach(q => {
+                    html += `
+                        <tr>
+                            <td>${q.queue_name}</td>
+                            <td>${q.consumer_count}</td>
+                            <td>${q.message_count}</td>
+                        </tr>
+                    `;
+                });
+                
+                html += '</tbody></table>';
+                document.getElementById('consumersContent').innerHTML = html;
+                
+            } catch (error) {
+                document.getElementById('consumersContent').innerHTML = '加载失败';
+            }
+        }
+        
+        // 加载 Redis 统计
+        async function loadRedisStats() {
+            try {
+                const response = await fetch('/api/redis/stats');
+                const data = await response.json();
+                
+                const html = `
+                    <table>
+                        <tr><td><strong>连接状态</strong></td><td>${data.connected ? '✅ 已连接' : '❌ 未连接'}</td></tr>
+                        <tr><td><strong>已处理消息数</strong></td><td>${data.processed_messages || 0}</td></tr>
+                        <tr><td><strong>活跃锁数量</strong></td><td>${data.active_locks || 0}</td></tr>
+                        <tr><td><strong>总键数量</strong></td><td>${data.total_keys || 0}</td></tr>
+                        <tr><td><strong>内存使用</strong></td><td>${data.memory_used || 'N/A'}</td></tr>
+                        <tr><td><strong>运行时间</strong></td><td>${data.uptime_days || 0} 天</td></tr>
+                    </table>
+                `;
+                
+                document.getElementById('redisStats').innerHTML = html;
+                document.getElementById('processedCount').textContent = data.processed_messages || 0;
+                
+            } catch (error) {
+                document.getElementById('redisStats').innerHTML = '加载失败: ' + error.message;
+            }
+        }
+        
+        // 加载系统健康状态
+        async function loadSystemHealth() {
+            try {
+                const response = await fetch('/api/system/health');
+                const data = await response.json();
+                
+                let html = `
+                    <div style="margin-bottom: 20px;">
+                        <h4>🔌 服务连接状态</h4>
+                        <table>
+                            <tr>
+                                <td><strong>Redis</strong></td>
+                                <td>${data.redis ? '<span class="status-badge status-active">✅ 正常</span>' : '<span class="status-badge status-inactive">❌ 断开</span>'}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>RabbitMQ</strong></td>
+                                <td>${data.rabbitmq ? '<span class="status-badge status-active">✅ 正常</span>' : '<span class="status-badge status-inactive">❌ 断开</span>'}</td>
+                            </tr>
+                        </table>
+                    </div>
+                    
+                    <h4>🚀 运行的服务</h4>
+                    <table>
+                        <thead>
+                            <tr><th>服务名称</th><th>类型</th><th>说明</th></tr>
+                        </thead>
+                        <tbody>
+                `;
+                
+                data.services.forEach(service => {
+                    html += `
+                        <tr>
+                            <td><strong>${service.name}</strong></td>
+                            <td>${service.type}</td>
+                            <td>${service.queue || service.port || '-'}</td>
+                        </tr>
+                    `;
+                });
+                
+                html += '</tbody></table>';
+                document.getElementById('systemHealth').innerHTML = html;
+                
+                // 更新配置信息（由后端返回，避免前端硬编码）
+                document.getElementById('configMqHost').textContent = data.mq_host || '-';
+                document.getElementById('configRedisHost').textContent = data.redis_host || '-';
+                if (document.getElementById('configOcrApi')) {
+                    document.getElementById('configOcrApi').textContent = data.ocr_api || '-';
+                }
+                
+            } catch (error) {
+                document.getElementById('systemHealth').innerHTML = '加载失败';
+            }
+        }
+        
+        // 加载线程池状态
+        async function loadThreadPoolStatus() {
+            try {
+                const response = await fetch('/api/thread_pool/status');
+                const data = await response.json();
+                
+                if (data.available === false) {
+                    document.getElementById('threadPoolMax').textContent = '-';
+                    document.getElementById('threadPoolActive').textContent = '-';
+                    document.getElementById('threadPoolAvailable').textContent = '-';
+                    document.getElementById('threadPoolUtilization').textContent = '-';
+                    document.getElementById('threadPoolSubmitted').textContent = '-';
+                    document.getElementById('threadPoolCompleted').textContent = '-';
+                    document.getElementById('threadPoolFailed').textContent = '-';
+                    document.getElementById('threadPoolSuccessRate').textContent = '-';
+                    document.getElementById('threadPoolLastUpdate').textContent = data.message || '未运行';
+                    return;
+                }
+                
+                document.getElementById('threadPoolMax').textContent = data.max_workers || 0;
+                document.getElementById('threadPoolActive').textContent = data.active_threads || 0;
+                document.getElementById('threadPoolAvailable').textContent = data.available_slots || 0;
+                document.getElementById('threadPoolUtilization').textContent = data.utilization || '0%';
+                document.getElementById('threadPoolSubmitted').textContent = data.total_submitted || 0;
+                document.getElementById('threadPoolCompleted').textContent = data.total_completed || 0;
+                document.getElementById('threadPoolFailed').textContent = data.total_failed || 0;
+                
+                // 计算成功率
+                const completed = data.total_completed || 0;
+                const failed = data.total_failed || 0;
+                const total = completed + failed;
+                const successRate = total > 0 ? ((completed / total) * 100).toFixed(1) : '0.0';
+                document.getElementById('threadPoolSuccessRate').textContent = successRate + '%';
+                
+                // 更新时间
+                if (data.timestamp) {
+                    const time = new Date(data.timestamp).toLocaleString('zh-CN');
+                    document.getElementById('threadPoolLastUpdate').textContent = time;
+                }
+                
+                // 更新利用率条
+                const util = parseFloat(data.utilization) || 0;
+                const bar = document.getElementById('threadPoolBar');
+                bar.style.width = util + '%';
+                bar.textContent = util.toFixed(1) + '%';
+                
+                // 根据利用率改变颜色
+                if (util < 50) {
+                    bar.style.background = '#28a745';
+                } else if (util < 80) {
+                    bar.style.background = '#ffc107';
+                } else {
+                    bar.style.background = '#dc3545';
+                }
+                
+            } catch (error) {
+                console.error('加载线程池状态失败:', error);
+            }
+        }
+        
+        // 页面加载时初始化
+        window.onload = function() {
+            loadQueues();
+            loadRedisStats();
+            loadThreadPoolStatus();
+            
+            // 自动刷新（30秒）
+            setInterval(() => {
+                const activeTab = document.querySelector('.tab.active').textContent;
+                if (activeTab.includes('队列')) loadQueues();
+                else if (activeTab.includes('线程池')) loadThreadPoolStatus();
+                else if (activeTab.includes('消费者')) loadConsumers();
+                else if (activeTab.includes('Redis')) loadRedisStats();
+            }, 30000);
+            
+            // 线程池状态快速刷新（5秒）
+            setInterval(() => {
+                const activeTab = document.querySelector('.tab.active').textContent;
+                if (activeTab.includes('线程池')) {
+                    loadThreadPoolStatus();
+                }
+            }, 5000);
+        };
+    </script>
+</body>
+</html>
+
